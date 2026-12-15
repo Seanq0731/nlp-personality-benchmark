@@ -13,16 +13,16 @@ Research CSVs, result folders, participant records, embeddings, model artifacts,
 
 The source screen checked common credential patterns, credential-valued assignments, and long non-docstring text literals. A standalone 469-character module string after the future import in Arm 1 was withheld rather than displayed. Its AST position showed it was an unused expression; that expression was removed from the transferred copy only. This did not certify its contents as safe. No other credential or long embedded-text flags were found by that screen; it is not an exhaustive proof against every possible secret or data format.
 
-The four source copies remain in separate local review staging. Only the selected Arm 2 adaptation is committed in this repository. No raw research source archive, original CSV, result file, or original text literal is uploaded.
+The four source copies remain in separate local review staging. This repository now contains adaptations of all four workflow types, with new synthetic input preparation and local evaluation code. No raw research source archive, original CSV, result file, or withheld text literal is uploaded.
 
 ## Source-only findings
 
 | Script | Supported by the inspected source | Limits of this review |
 | --- | --- | --- |
-| Arm 1 | Ridge, tuning, nested-CV and regression/classification-diagnostic functions | Full pipeline and historical results not validated |
+| Arm 1 | 117 explicit numeric feature columns; scaling, Ridge, R² tuning, repeated nested CV | Implemented with simulated numeric exports; actual LIWC scoring and historical results not reproduced |
 | Arm 2 | Default MiniLM-L6-v2 encoder; text chunking/pooling; five TBFI targets; scaling, optional PCA and Ridge; R²-based tuning; repeated nested CV | Selected for this fictional demo; no historical result files inspected |
-| Arm 3 | SentenceTransformer, summary-validation/embedding functions, PCA, Ridge, nested-CV functions | Full summary pipeline and the origin of existing summaries not validated |
-| Arm 4 | Hugging Face/PyTorch chunk regression, participant-index split helpers and grouped-CV functions | No model training, saved checkpoints, or result inspection; not evidence of a DistilBERT experiment |
+| Arm 3 | Expects already prepared summaries; MiniLM chunk/pool, PCA, Ridge and nested CV | Implemented with new local extractive summaries; original LLM summaries/generation and results not inspected |
+| Arm 4 | Fresh regression model per trait/fold; optimizer/validation/test case separation; training-only label scaling; mean-pooling chunk predictions | Adapted and tested with random-tiny and actual pretrained RoBERTa on fictional data; original checkpoints/results not inspected; no DistilBERT claim |
 
 Arm 2's input schema uses `ID`, `Transcript`, and `TBFI_E`, `TBFI_A`, `TBFI_C`, `TBFI_N`, `TBFI_O`. Its original defaults include five outer folds, ten repeats, three inner folds, seed 42, and Ridge alphas 0.001–1000. Tuning maximizes R². Its baseline is the outer-training target mean. AUC/F1 are obtained by thresholding continuous targets/predictions at the training median.
 
@@ -51,3 +51,16 @@ The fictional label scale and text generator are new conventions. This repositor
 The original Arm 2 source SHA-256 was `b99c8fa94d12979ec1c6baafd250cbf833292d7aa16a11d4241d5804c3978f5d`. The reviewed copy was transferred unchanged. The code in this repository is a documented adaptation rather than a byte-for-byte archive of that script.
 
 Authorship is represented as work associated with Sean's project, with ChatGPT-assisted portfolio preparation. It does not claim ownership of pretrained MiniLM, scikit-learn algorithms, the Big Five construct, or questionnaire instruments. Additional public-release permissions and license selection remain separate from this private preparation.
+
+
+## Additional workflows
+
+`feature_schema.py` retains only Arm 1's 117 numeric-export column names. `extensions.py` supplies reproducible random placeholders and a word-count column for the entirely fictional transcripts. It contains no LIWC dictionary and does not calculate actual LIWC scores. Numeric-export Ridge uses the same reviewed StandardScaler/Ridge/R² nested-CV recipe. Optional PCA remains limited to embedding methods.
+
+Arm 3's source consumes a summary column; it does not generate the summaries itself. The adaptation uses the same MiniLM encoder and Ridge evaluator as the transcript method. Its newly written summary preparation keeps six sentences of fictional template text and uses no labels or API. This demonstrates a summary-input workflow without claiming to reproduce LLM-generated research summaries.
+
+`roberta.py` adapts the case-index grouping, inner optimizer/validation split, training-only target standardization, fresh model per trait/fold, and mean-pooling structure from Arm 4. It uses explicit PyTorch training loops instead of Hugging Face Trainer, with no checkpoint/log artifacts. It changes sentence packing to non-overlapping token windows, uses a fixed learning rate without the source's warmup schedule, and defaults to one epoch/128 tokens instead of two epochs/384 tokens. Validation is monitored after the fixed training period; no early stopping or best-checkpoint selection is claimed. The outer splits now share the same RepeatedKFold plan as the Ridge workflows.
+
+The lightweight backend uses a new hash tokenizer and a small random RoBERTa configuration for training tests. The separate pretrained backend uses the actual public roberta-base weights. Both execute gradients; only the pretrained backend has pretrained language representations. Reports distinguish them explicitly. No private fitted model or checkpoint was used.
+
+The Ridge methods use nested tuning; RoBERTa uses an inner validation holdout with fixed training settings. The generated numeric features, extractive summaries, random-model mode, and different effective optimizer cohorts make this a software demonstration rather than an empirical comparison of the original research arms.

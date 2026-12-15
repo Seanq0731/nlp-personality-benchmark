@@ -54,14 +54,41 @@ def validate_settings(settings, n):
         raise ValueError("PCA components must be a positive integer")
 
 
+def outer_splits(n, settings):
+    validate_settings(settings, n)
+    return list(RepeatedKFold(n_splits=settings.outer_folds, n_repeats=settings.repeats,
+                             random_state=settings.seed).split(np.arange(n)))
+
+
+def score_fold(y_train, truth, predicted):
+    """Shared participant-level diagnostics; no target values enter prediction."""
+    truth, predicted = np.asarray(truth), np.asarray(predicted)
+    if truth.shape != predicted.shape or not np.isfinite(predicted).all():
+        raise ValueError("Invalid participant predictions")
+    base = np.full(len(truth), np.mean(y_train))
+    correlation = (float(np.corrcoef(truth, predicted)[0, 1])
+                   if np.ptp(truth) > 0 and np.ptp(predicted) > 0 else np.nan)
+    auc, f1 = classification_scores(y_train, truth, predicted)
+    return dict(model_mae=float(mean_absolute_error(truth, predicted)),
+                baseline_mae=float(mean_absolute_error(truth, base)),
+                model_r2=float(r2_score(truth, predicted)), baseline_r2=float(r2_score(truth, base)),
+                pearson_r=correlation, auc=auc, f1=f1)
+
+
+def summarize(detail):
+    metrics = ["model_mae", "baseline_mae", "model_r2", "baseline_r2", "pearson_r", "auc", "f1"]
+    summary = detail.groupby("trait")[metrics].agg(["mean", "std", "count"])
+    summary.columns = ["_".join(c) for c in summary.columns]
+    return summary.reset_index()
+
+
 def evaluate(x, y, settings=Settings()):
     x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
     if (x.ndim != 2 or y.ndim != 2 or y.shape != (len(x), len(TRAITS))
             or x.shape[1] == 0 or not np.isfinite(x).all() or not np.isfinite(y).all()):
         raise ValueError("Expected finite embedding and five-target matrices")
     validate_settings(settings, len(x))
-    splits = list(RepeatedKFold(n_splits=settings.outer_folds, n_repeats=settings.repeats,
-                               random_state=settings.seed).split(x))
+    splits = outer_splits(len(x), settings)
     visits = np.zeros((settings.repeats, len(x)), dtype=int)
     rows = []
     for number, (fit, check) in enumerate(splits):
@@ -83,19 +110,9 @@ def evaluate(x, y, settings=Settings()):
             predicted = search.predict(x[check])
             if not np.isfinite(predicted).all():
                 raise ValueError("Nonfinite outer validation predictions")
-            base = np.full(len(check), target.mean())
-            correlation = (float(np.corrcoef(truth, predicted)[0, 1])
-                           if np.ptp(truth) > 0 and np.ptp(predicted) > 0 else np.nan)
-            auc, f1 = classification_scores(target, truth, predicted)
             rows.append(dict(trait=trait, repeat=repeat, fold=fold, n_fit=len(fit), n_check=len(check),
-                             model_mae=float(mean_absolute_error(truth, predicted)),
-                             baseline_mae=float(mean_absolute_error(truth, base)),
-                             model_r2=float(r2_score(truth, predicted)),
-                             baseline_r2=float(r2_score(truth, base)), pearson_r=correlation,
-                             auc=auc, f1=f1, best_alpha=float(search.best_params_["model__alpha"])))
+                             **score_fold(target, truth, predicted),
+                             best_alpha=float(search.best_params_["model__alpha"])))
     assert np.all(visits == 1), "Every case must be validated exactly once per repeat"
     detail = pd.DataFrame(rows)
-    metrics = ["model_mae", "baseline_mae", "model_r2", "baseline_r2", "pearson_r", "auc", "f1"]
-    summary = detail.groupby("trait")[metrics].agg(["mean", "std", "count"])
-    summary.columns = ["_".join(c) for c in summary.columns]
-    return summary.reset_index(), detail, asdict(settings)
+    return summarize(detail), detail, asdict(settings)

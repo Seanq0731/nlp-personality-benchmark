@@ -32,7 +32,7 @@ PHRASES = (
 )
 
 
-def generate(destination, n=80, seed=42):
+def generate(destination, n=80, seed=42, extended=False):
     destination = Path(destination)
     if destination.exists():
         raise FileExistsError("Choose a new synthetic-data directory; nothing overwritten")
@@ -61,6 +61,9 @@ def generate(destination, n=80, seed=42):
         "sha256": sha256(path.read_bytes()).hexdigest(),
         "label_scale": "Fictional 0-100 values, not scored questionnaire responses",
     }
+    if extended:
+        from .extensions import write_companions
+        manifest["companions"] = write_companions(destination, frame, seed)
     (destination / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     return destination
 
