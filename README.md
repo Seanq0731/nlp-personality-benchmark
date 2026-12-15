@@ -94,4 +94,4 @@ Tests cover synthetic provenance/alignment, original Ridge behavior, training-fo
 
 The new generator, validation, CLI, packaging, and tests are portfolio additions. The four-arm method structure comes from Sean's reviewed project scripts; historical line-by-line authorship and empirical claims were not independently audited. DistilBERT has not been located in those files. This repository does not claim ownership of LIWC, MiniLM, RoBERTa, sklearn algorithms, or questionnaire instruments.
 
-The repository remains private, with no open-source license granted here. Public redistribution of lab-associated source remains subject to appropriate authorization.
+Published for portfolio review at Sean Qin's direction. No project-wide open-source license has been added; third-party components and instruments retain their applicable licenses and rights.

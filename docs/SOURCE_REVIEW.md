@@ -50,7 +50,7 @@ The fictional label scale and text generator are new conventions. This repositor
 
 The original Arm 2 source SHA-256 was `b99c8fa94d12979ec1c6baafd250cbf833292d7aa16a11d4241d5804c3978f5d`. The reviewed copy was transferred unchanged. The code in this repository is a documented adaptation rather than a byte-for-byte archive of that script.
 
-Authorship is represented as work associated with Sean's project, with ChatGPT-assisted portfolio preparation. It does not claim ownership of pretrained MiniLM, scikit-learn algorithms, the Big Five construct, or questionnaire instruments. Additional public-release permissions and license selection remain separate from this private preparation.
+Authorship is represented as work associated with Sean's project, with ChatGPT-assisted portfolio preparation. It does not claim ownership of pretrained MiniLM, scikit-learn algorithms, the Big Five construct, or questionnaire instruments. The repository was made public at Sean Qin's direction for portfolio review. No project-wide open-source license has been added, and third-party rights remain distinct from the adaptation.
 
 
 ## Additional workflows
